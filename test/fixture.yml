@@ -1,0 +1,10 @@
+services:
+  fixture:
+    image: search-auth-proxy:local
+    pull_policy: never
+    command: ['node', '/fixture.mjs']
+    volumes:
+      - ./source.mjs:/fixture.mjs:ro
+    networks: [imports]
+networks:
+  imports:

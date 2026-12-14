@@ -1,0 +1,16 @@
+services:
+  search-auth-proxy:
+    image: search-auth-proxy:local
+    pull_policy: never
+    init: true
+    networks: [imports]
+    environment:
+      ENDPOINT: ${ENDPOINT:?Missing managed domain}
+      REGION: ${REGION:?Missing signing region}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Missing session access key}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Missing session secret}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:?Missing session token}
+      AWS_CREDENTIAL_EXPIRATION: ${AWS_CREDENTIAL_EXPIRATION:-}
+      AWS_EC2_METADATA_DISABLED: 'true'
+networks:
+  imports:
