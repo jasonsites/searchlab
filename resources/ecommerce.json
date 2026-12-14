@@ -1,0 +1,89 @@
+{
+  "name": "ecommerce",
+  "description": "Fictional outdoor gear for experimenting with product search.",
+  "examples": ["running shoes", "waterproof trail", "lightweight jacket"],
+  "definition": {
+    "settings": { "number_of_shards": 1, "number_of_replicas": 0 },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "name": { "type": "text" },
+        "description": { "type": "text" },
+        "category": { "type": "keyword" },
+        "price": { "type": "scaled_float", "scaling_factor": 100 }
+      }
+    }
+  },
+  "documents": [
+    {
+      "id": "ridge",
+      "name": "Ridge Trail Running Shoes",
+      "description": "Waterproof running shoes for rocky trails and muddy descents.",
+      "category": "Footwear",
+      "price": 129.99
+    },
+    {
+      "id": "tempo",
+      "name": "Tempo Road Running Shoes",
+      "description": "Lightweight cushioning for daily road training.",
+      "category": "Footwear",
+      "price": 99
+    },
+    {
+      "id": "porter",
+      "name": "Porter Gym Bag",
+      "description": "Separate compartment for wet running shoes and workout clothes.",
+      "category": "Bags",
+      "price": 49.5
+    },
+    {
+      "id": "boulder",
+      "name": "Boulder Approach Shoes",
+      "description": "Grippy soles for scrambling and mountain approaches.",
+      "category": "Footwear",
+      "price": 110
+    },
+    {
+      "id": "summit",
+      "name": "Summit Hiking Boots",
+      "description": "Waterproof leather boots with ankle support for long trail days.",
+      "category": "Footwear",
+      "price": 150
+    },
+    {
+      "id": "drift",
+      "name": "Drift Lightweight Jacket",
+      "description": "Wind protection for trail running in cool weather.",
+      "category": "Apparel",
+      "price": 78
+    },
+    {
+      "id": "storm",
+      "name": "Storm Rain Shell",
+      "description": "Lightweight waterproof jacket with a packable hood.",
+      "category": "Apparel",
+      "price": 139
+    },
+    {
+      "id": "pace",
+      "name": "Pace Running Socks",
+      "description": "Breathable merino wool socks for road and trail.",
+      "category": "Apparel",
+      "price": 18
+    },
+    {
+      "id": "creek",
+      "name": "Creek Hydration Vest",
+      "description": "Carry water and snacks on long trail runs.",
+      "category": "Bags",
+      "price": 85
+    },
+    {
+      "id": "coast",
+      "name": "Coast Walking Sandals",
+      "description": "Quick drying straps and a lightweight footbed.",
+      "category": "Footwear",
+      "price": 55
+    }
+  ]
+}
