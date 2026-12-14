@@ -119,7 +119,10 @@ async function main() {
       const remotes = new Remotes(workspaces.config, workspace)
       switch (command) {
         case 'remote add':
-          return print(remotes.add(arg, values.endpoint!, values.region!), `Saved remote "${arg}".`)
+          return print(
+            remotes.add(arg, values.endpoint!, values.region!, values['allow-custom-endpoint']),
+            `Saved remote "${arg}".`,
+          )
         case 'remote list': {
           const rows = remotes.list()
           return print(

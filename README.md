@@ -106,13 +106,22 @@ Serverless collection. Use a trusted Docker daemon with network access to the
 domain. If your stack predates remote support, run `searchlab down` and
 `searchlab up` once to apply the private network and reindex allowlist.
 
-Save a trusted HTTPS origin and signing region in the selected workspace.
-Replace the example origin. These commands don't need Docker or credentials:
+Set `DOMAIN_ORIGIN` to the managed domain HTTPS origin and `DOMAIN_REGION`
+to its signing region. Save the connection in the selected workspace.
+These commands don't need Docker or credentials:
 
 ```sh
-searchlab remote add staging --endpoint https://example.invalid --region us-east-1
+searchlab remote add staging --endpoint "$DOMAIN_ORIGIN" --region "$DOMAIN_REGION"
 searchlab remote list
 ```
+
+SearchLab checks the AWS service and region in standard domain names. For a
+custom DNS name, first verify that the exact HTTPS origin belongs to your
+managed domain, then add `--allow-custom-endpoint` to `remote add`. The
+origin will receive signed requests **including the AWS session token**.
+Approval applies only to that saved origin. Remove and re-add previously
+saved custom connections to approve them. The flag does not allow Serverless
+or override a mismatched AWS region.
 
 For live reads, check `docker image inspect search-auth-proxy:local`. If
 missing, preload the tested image on this daemon. Developers with the modern

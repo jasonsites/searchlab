@@ -100,7 +100,9 @@ try {
     DOCKER_CONTEXT: '',
     AWS_SESSION_TOKEN: '',
   }
-  const add = 'remote add staging --endpoint https://fixture.invalid --region us-east-1'
+  const custom = 'remote add staging --endpoint https://fixture.invalid --region us-east-1'
+  assert.match(run(custom, 2, offline), /--allow-custom-endpoint/)
+  const add = `${custom} --allow-custom-endpoint`
   const remote = json(add, offline)
   assert.deepEqual(json('remote list', offline), [remote])
   assert.match(run(add, 1), /already exists/)

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -12,6 +12,7 @@ it.each([
   'remote inspect staging',
   'remote list extra',
   'remote add staging --region us-east-1',
+  'remote indices staging --allow-custom-endpoint',
   'remote indices staging --endpoint https://invalid',
   'clone catalog',
   'clone catalog --from test --limit 0',
@@ -53,16 +54,55 @@ it('only stores validated connection metadata, scoped to the selected workspace'
     }
     expect(() => remotes.add('../dev', 'https://domain.invalid', 'us-east-1')).toThrow(UsageError)
     expect(() => remotes.add('dev', 'https://domain.invalid', '')).toThrow(UsageError)
-    const dev = remotes.add('dev', 'https://domain.invalid/', 'us-east-1')
+    const endpoint = 'https://search-example-id.us-east-1.es.amazonaws.com'
+    const dev = remotes.add('dev', `${endpoint}/`, 'us-east-1')
     expect(JSON.parse(readFileSync(join(remotes.directory, 'dev.json'), 'utf8'))).toEqual({
       name: 'dev',
-      endpoint: 'https://domain.invalid',
+      endpoint,
       region: 'us-east-1',
     })
     expect(remotes.list()).toEqual([dev])
     expect(new Remotes(store.config, store.create('another')).list()).toEqual([])
     remotes.remove('dev')
     expect(() => remotes.get('dev')).toThrow(/Unknown remote/)
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('restricts AWS signing to managed endpoints in the selected region', () => {
+  const home = mkdtempSync(join(tmpdir(), 'searchlab-endpoints-'))
+  try {
+    const store = new Workspaces(home)
+    const remotes = new Remotes(store.config, store.current())
+    for (const [region, host] of [
+      ['us-east-1', 'vpc-example-id.us-east-1.es.amazonaws.com'],
+      ['us-west-2', 'search-example-id.us-west-2.aos.on.aws'],
+      ['cn-north-1', 'search-example-id.cn-north-1.es.amazonaws.com.cn'],
+    ] as const) {
+      const remote = remotes.add('dev', `https://${host}`, region)
+      expect(remotes.get('dev')).toEqual(remote)
+      remotes.remove('dev')
+    }
+    for (const host of [
+      'search-example-id.us-west-2.es.amazonaws.com',
+      'example.us-east-1.aoss.amazonaws.com',
+      'example.us-east-1.aoss.on.aws',
+      'example.s3.amazonaws.com',
+      'search-example-id.us-east-1.es.amazonaws.com.cn',
+    ]) {
+      expect(() => remotes.add('dev', `https://${host}`, 'us-east-1', true)).toThrow(UsageError)
+    }
+    const lookalike = 'https://search-example-id.us-east-1.es.amazonaws.com.invalid'
+    expect(() => remotes.add('dev', lookalike, 'us-east-1')).toThrow(/--allow-custom-endpoint/)
+    const custom = remotes.add('dev', 'https://example.invalid/', 'us-east-1', true)
+    expect(remotes.get('dev')).toEqual(custom)
+    const file = join(remotes.directory, 'dev.json')
+    writeFileSync(file, JSON.stringify({ ...custom, endpoint: 'https://another.invalid' }))
+    expect(() => remotes.get('dev')).toThrow(/Invalid configuration/)
+    const legacy = { name: 'dev', endpoint: custom.endpoint, region: custom.region }
+    writeFileSync(file, JSON.stringify(legacy))
+    expect(() => remotes.get('dev')).toThrow(/Invalid configuration/)
   } finally {
     rmSync(home, { recursive: true, force: true })
   }

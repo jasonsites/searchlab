@@ -17,7 +17,7 @@ const commands = {
   'index list': ['', 'List local user indices.'],
   'index inspect': ['<index>', 'Show mappings, settings and count.'],
   'remote add': [
-    '<name> --endpoint <origin> --region <region>',
+    '<name> --endpoint <origin> --region <region> [--allow-custom-endpoint]',
     'Save an HTTPS managed domain in this workspace.',
   ],
   'remote list': ['', 'List saved connections without contacting AWS.'],
@@ -69,6 +69,7 @@ export function parse(args: string[]) {
         limit: { type: 'string' },
         'dry-run': { type: 'boolean' },
         endpoint: { type: 'string' },
+        'allow-custom-endpoint': { type: 'boolean' },
         region: { type: 'string' },
         text: { type: 'string' },
         file: { type: 'string' },
