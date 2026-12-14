@@ -1,6 +1,15 @@
 # Change Log
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+## Unreleased — SearchLab
+
+- Replace the root Elasticsearch/Kibana Compose stack with a CLI that runs
+  OpenSearch and Dashboards 3.10.0 in persistent local workspaces.
+- Bundle a sample catalog and commands to inspect indices and run queries
+  without AWS credentials.
+- Keep Amazon OpenSearch Service discovery and cloning available through a
+  private `search-auth-proxy:local` container and temporary credentials.
+  Tested offline only. The stock image does not include `analysis-phonetic`;
+  known incompatible clones are blocked rather than changing their analyzers.
 
 <a name="0.1.2"></a>
 ## [0.1.2](https://github.com/jasonsites/docker-es-kibana/compare/v0.1.1...v0.1.2) (2018-07-26)
