@@ -69,9 +69,10 @@ export async function withProxy<T>(
   remote: Remote,
   run: (proxy: ProxySession) => Promise<T>,
 ) {
-  const credentials = session(process.env)
   checkLocalDocker()
+  // A killed CLI can leave a valid signer even if the new session is unusable.
   removeSigner(workspace)
+  const credentials = session(process.env)
   const env = dockerEnv()
   if (
     spawnSync('docker', ['image', 'inspect', '--format', '{{.Id}}', image], { env, timeout: 10000 })

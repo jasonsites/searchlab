@@ -108,11 +108,6 @@ try {
   run('workspace use second')
   assert.deepEqual(json('remote list'), [])
   run('workspace use default')
-  assert.match(run('remote indices staging', 1, { AWS_SESSION_TOKEN: '' }), /temporary AWS session/)
-  assert.match(
-    run('remote indices staging', 1, { AWS_CREDENTIAL_EXPIRATION: '2001-01-01T00:00:00Z' }),
-    /expired/,
-  )
   assert.match(
     run('remote indices staging', 1, { MISSING: 'yes' }),
     /Preload search-auth-proxy:local/,
@@ -133,19 +128,33 @@ try {
   assert.match(run('clone catalog --from staging --dry-run', 1), /searchlab up/)
   clean()
   const fixture = docker('compose', '-p', project, '-f', 'test/fixture.yml', 'ps', '-q', 'fixture')
-  const reader = spawn(cli, ['remote', 'inspect', 'staging', 'hang'], options)
-  const killed = once(reader, 'exit')
-  try {
-    const deadline = Date.now() + 30000
-    while (!docker('logs', fixture).includes('GET /hang')) {
-      assert.ok(Date.now() < deadline && reader.exitCode === null, 'Metadata read did not start')
-      await delay(200)
+  async function leaveStaleSigner() {
+    const reads = () => docker('logs', fixture).split('GET /hang').length
+    const before = reads()
+    const reader = spawn(cli, ['remote', 'inspect', 'staging', 'hang'], options)
+    const killed = once(reader, 'exit')
+    try {
+      const deadline = Date.now() + 30000
+      while (reads() === before) {
+        assert.ok(Date.now() < deadline && reader.exitCode === null, 'Metadata read did not start')
+        await delay(200)
+      }
+    } finally {
+      reader.kill('SIGKILL')
+      await killed
     }
-  } finally {
-    reader.kill('SIGKILL')
-    await killed
+    assert.equal(docker('inspect', '--format', '{{.State.Running}}', `${project}-signer`), 'true')
   }
-  assert.equal(docker('inspect', '--format', '{{.State.Running}}', `${project}-signer`), 'true')
+  await leaveStaleSigner()
+  assert.match(run('remote indices staging', 1, { AWS_SESSION_TOKEN: '' }), /temporary AWS session/)
+  clean()
+  await leaveStaleSigner()
+  assert.match(
+    run('remote indices staging', 1, { AWS_CREDENTIAL_EXPIRATION: '2001-01-01T00:00:00Z' }),
+    /expired/,
+  )
+  clean()
+  await leaveStaleSigner()
   run('workspace use second')
   clean()
   run('workspace use default')
