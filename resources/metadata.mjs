@@ -1,6 +1,8 @@
 // Executed with Node inside the private signer. Never forward upstream error bodies.
+import { setGlobalProxyFromEnv } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 
+setGlobalProxyFromEnv({ ...process.env, no_proxy: '*' })
 const url = 'http://127.0.0.1:9200' + process.argv[2]
 for (let attempt = 0; ; attempt++) {
   try {

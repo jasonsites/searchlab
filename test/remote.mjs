@@ -3,10 +3,12 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { setGlobalProxyFromEnv } from 'node:http'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
+setGlobalProxyFromEnv({ ...process.env, no_proxy: '*' })
 const root = mkdtempSync(join(tmpdir(), 'searchlab-remote-'))
 const cli = join(root, 'bin/searchlab')
 const env = {

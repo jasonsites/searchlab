@@ -133,6 +133,8 @@ index settings and mappings, count, search and scroll, including clearing
 scroll contexts (`DELETE /_search/scroll`). No index writes or deletes are
 needed. The signer has no host port, but it trusts its callers. Don't attach
 untrusted containers or give untrusted local users access to this stack.
+Loopback bindings limit inbound access, not container egress. Local CLI
+requests bypass HTTP proxies; the signer needs outbound access to the domain.
 
 ```sh
 # Discovery needs Docker but does not start the search stack.

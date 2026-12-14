@@ -3,10 +3,12 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { setGlobalProxyFromEnv } from 'node:http'
 import { createServer } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+setGlobalProxyFromEnv({ ...process.env, no_proxy: '*' })
 const root = mkdtempSync(join(tmpdir(), 'searchlab-release-'))
 const second = join(root, 'another-directory')
 mkdirSync(second)
@@ -144,7 +146,16 @@ try {
   assert.match(run(['demo'], { code: 1 }).stderr, /already exists/)
   assert.equal(json(['index', 'inspect', 'products']).count, expected)
   assert.equal(json(['index', 'list']).find((row) => row.index === 'products').count, expected)
-  const result = json(['query', 'products', '--text', 'running shoes'])
+  // A local query must still work with Node routed through an unreachable proxy.
+  const result = json(['query', 'products', '--text', 'running shoes'], {
+    variables: {
+      NODE_USE_ENV_PROXY: '1',
+      http_proxy: 'http://127.0.0.1:1',
+      HTTP_PROXY: 'http://127.0.0.1:1',
+      no_proxy: '',
+      NO_PROXY: '',
+    },
+  })
   assert.ok(result.hits.hits.some((hit) => hit._id === 'ridge'))
   const viaDashboards = await fetch(
     `${initial.endpoints.dashboards}/api/console/proxy?path=products%2F_count&method=GET`,

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
+import { setGlobalProxyFromEnv } from 'node:http'
 import { parse } from './args.js'
 import { clone, inspectRemote, remoteIndices } from './clone.js'
 import { removeSigner, withProxy } from './proxy.js'
@@ -34,6 +35,8 @@ function inspectStack() {
 }
 
 async function main() {
+  // The CLI only talks HTTP to loopback. Keep Docker's own proxy settings intact.
+  setGlobalProxyFromEnv({ ...process.env, no_proxy: '*' })
   const parsed = parse(process.argv.slice(2))
   if ('help' in parsed) return console.log(parsed.help)
   if ('version' in parsed) {
